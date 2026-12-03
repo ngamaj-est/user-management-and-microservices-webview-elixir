@@ -35,3 +35,6 @@ enfermedades_app-*.tar
 npm-debug.log
 /assets/node_modules/
 
+# Archivos de configuración de entorno
+.env
+
