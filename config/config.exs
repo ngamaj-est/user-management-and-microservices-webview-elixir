@@ -66,6 +66,18 @@ config :logger, :default_formatter,
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
+# Inyección de dependencias (Puertos -> Adaptadores)
+config :enfermedades_app,
+  user_repository_adapter:
+    EnfermedadesApp.Infrastructure.Adapters.Persistence.Postgres.UserPostgresAdapter,
+  disease_repository_adapter:
+    EnfermedadesApp.Infrastructure.Adapters.Persistence.Postgres.DiseasePostgresAdapter,
+  password_hasher_adapter: EnfermedadesApp.Infrastructure.Security.BcryptPasswordHasher
+
+# Configuración de JWT con Guardian
+config :enfermedades_app, EnfermedadesApp.Infrastructure.Security.Guardian,
+  issuer: "enfermedades_app"
+
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
 import_config "#{config_env()}.exs"
