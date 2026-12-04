@@ -1,8 +1,6 @@
 defmodule EnfermedadesApp.Domain.Users.Ports.TokenProviderPort do
   @moduledoc """
   Outbound port for generating and verifying authentication tokens for users.
-
-  Decouples domain and application layers from concrete token libraries (such as Guardian).
   """
 
   alias EnfermedadesApp.Domain.Users.Models.User
