@@ -1,39 +1,25 @@
-defmodule EnfermedadesApp.Domain.Users.Enums.UserRoleEnum do
-  @type t :: :admin | :user | :estudiante
+defmodule EnfermedadesApp.Domain.Users.Enums.UserStatusEnum do
+  @type t :: :active | :inactive
 
-  @admin :admin
-  @user :user
-  @estudiante :estudiante
+  @active :active
+  @inactive :inactive
 
-  def admin, do: @admin
-  def user, do: @user
-  def estudiante, do: @estudiante
-  def values, do: [@admin, @user, @estudiante]
+  def active, do: @active
+  def inactive, do: @inactive
+  def values, do: [@active, @inactive]
 
-  def to_id(@admin), do: 1
-  def to_id(@user), do: 2
-  def to_id(@estudiante), do: 3
+  def parse(status) when status in [@active, @inactive], do: {:ok, status}
 
-  def from_id(1), do: {:ok, @admin}
-  def from_id(2), do: {:ok, @user}
-  def from_id(3), do: {:ok, @estudiante}
-  def from_id(_), do: {:error, :invalid_user_role}
-
-  def parse(role) when role in [@admin, @user, @estudiante], do: {:ok, role}
-  def parse(id) when is_integer(id), do: from_id(id)
-
-  def parse(role) when is_binary(role) do
-    case String.downcase(String.trim(role)) do
-      "admin" -> {:ok, @admin}
-      "user" -> {:ok, @user}
-      "estudiante" -> {:ok, @estudiante}
-      _ -> {:error, :invalid_user_role}
+  def parse(status) when is_binary(status) do
+    case String.downcase(String.trim(status)) do
+      "active" -> {:ok, @active}
+      "inactive" -> {:ok, @inactive}
+      _ -> {:error, :invalid_user_status}
     end
   end
 
-  def parse(_), do: {:error, :invalid_user_role}
+  def parse(_), do: {:error, :invalid_user_status}
 
-  def label(@admin), do: "Admin"
-  def label(@user), do: "User"
-  def label(@estudiante), do: "Estudiante"
+  def label(@active), do: "Active"
+  def label(@inactive), do: "Inactive"
 end
