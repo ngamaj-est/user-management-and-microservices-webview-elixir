@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-enfermedades_app_prod}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-enfermedades_app_prod}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PORT:-4000}:4000"
+    environment:
+      PORT: "4000"
+      PHX_HOST: ${PHX_HOST:-localhost}
+      PHX_SERVER: "true"
+      DATABASE_URL: ecto://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-enfermedades_app_prod}
+      DATABASE_SSL: "false"
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-dev_docker_secret_key_base_replace_in_prod_with_64_plus_chars_123456}
+      GUARDIAN_SECRET_KEY: ${GUARDIAN_SECRET_KEY:-dev_docker_guardian_secret_replace_in_prod_with_64_plus_chars_123456}
+    command: ["/bin/sh", "-c", "/app/bin/migrate && /app/bin/enfermedades_app eval 'EnfermedadesApp.Release.seed()' && /app/bin/server"]
+
+volumes:
+  postgres_data:

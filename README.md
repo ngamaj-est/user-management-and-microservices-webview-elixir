@@ -78,6 +78,33 @@ In Swagger UI, click **Authorize** and paste the JWT returned by `POST /api/user
 - **`/users`** (`UsersLive`): Full CRUDL table with LiveView streams, search/status/role filtering, exact email lookup, create/edit panels, password change, and admin activate/deactivate/delete actions.
 - **`/enfermedades`** (`EnfermedadesLive`): Full CRUDL catalog with LiveView streams, search + `nivel_gravedad` / `es_contagiosa` / `es_cubierta_por_pos` filters, exact `nombre` lookup, detail view, and admin create/edit/delete forms.
 
+## Docker & Production Release
+
+Build and start PostgreSQL + the Phoenix release container with automatic migrations and seed data:
+
+```bash
+docker compose up --build
+```
+
+Or build and run the image directly with `Dockerfile`:
+
+```bash
+docker build -t enfermedades_app .
+docker run -p 4000:4000 \
+  -e DATABASE_URL=ecto://USER:PASS@HOST/DATABASE \
+  -e DATABASE_SSL=true \
+  -e SECRET_KEY_BASE="$(mix phx.gen.secret)" \
+  -e GUARDIAN_SECRET_KEY="your_64_char_jwt_secret" \
+  enfermedades_app
+```
+
+To run migrations or seeds manually inside the container:
+
+```bash
+/app/bin/migrate
+/app/bin/enfermedades_app eval "EnfermedadesApp.Release.seed()"
+```
+
 ## Quality & Tests
 
 ```bash
