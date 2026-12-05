@@ -10,7 +10,7 @@ defmodule EnfermedadesApp.Application.Enfermedades.Commands.UpdateEnfermedadComm
   }
 
   alias EnfermedadesApp.Application.Enfermedades.EnfermedadSupport
-  alias EnfermedadesApp.Domain.Enfermedades.Events.EnfermedadUpdatedEvent
+  alias EnfermedadesApp.Application.Enfermedades.Mappers.{EnfermedadEventMapper, EnfermedadMapper}
   alias EnfermedadesApp.Domain.Enfermedades.Exceptions.EnfermedadAlreadyExistsException
   alias EnfermedadesApp.Domain.Enfermedades.Models.Enfermedad
 
@@ -30,7 +30,7 @@ defmodule EnfermedadesApp.Application.Enfermedades.Commands.UpdateEnfermedadComm
         :disease_repository_adapter
       )
 
-    domain_attrs = UpdateEnfermedadDTO.to_domain_attrs(dto)
+    domain_attrs = EnfermedadMapper.to_update_attrs(dto)
 
     with {:ok, existing} <- repo.get_by_id(enfermedad_id),
          {:ok, domain_attrs} <- validate_unique_nombre_change(repo, existing, domain_attrs),
@@ -38,15 +38,15 @@ defmodule EnfermedadesApp.Application.Enfermedades.Commands.UpdateEnfermedadComm
          {:ok, saved} <- repo.update(updated),
          :ok <-
            EnfermedadSupport.publish_event(
-             EnfermedadUpdatedEvent.new(saved, previous_enfermedad: existing),
+             EnfermedadEventMapper.to_updated_event(saved, previous_enfermedad: existing),
              opts
            ) do
-      {:ok, EnfermedadResponseDTO.from_domain(saved)}
+      {:ok, EnfermedadMapper.to_response(saved)}
     end
   end
 
   def execute(enfermedad_id, params, opts) when is_map(params) and is_list(opts) do
-    execute(enfermedad_id, UpdateEnfermedadDTO.from_params(params), opts)
+    execute(enfermedad_id, EnfermedadMapper.to_update_dto(params), opts)
   end
 
   defp validate_unique_nombre_change(repo, existing, %{nombre: raw_nombre} = attrs) do

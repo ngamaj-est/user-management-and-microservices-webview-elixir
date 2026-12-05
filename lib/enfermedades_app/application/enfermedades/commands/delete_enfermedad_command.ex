@@ -5,7 +5,7 @@ defmodule EnfermedadesApp.Application.Enfermedades.Commands.DeleteEnfermedadComm
   """
 
   alias EnfermedadesApp.Application.Enfermedades.EnfermedadSupport
-  alias EnfermedadesApp.Domain.Enfermedades.Events.EnfermedadDeletedEvent
+  alias EnfermedadesApp.Application.Enfermedades.Mappers.EnfermedadEventMapper
 
   @doc """
   Deletes the enfermedad identified by `enfermedad_id`.
@@ -22,7 +22,7 @@ defmodule EnfermedadesApp.Application.Enfermedades.Commands.DeleteEnfermedadComm
 
     with {:ok, existing} <- repo.get_by_id(enfermedad_id),
          :ok <- repo.delete(enfermedad_id) do
-      EnfermedadSupport.publish_event(EnfermedadDeletedEvent.new(existing), opts)
+      EnfermedadSupport.publish_event(EnfermedadEventMapper.to_deleted_event(existing), opts)
     end
   end
 end

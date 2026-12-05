@@ -5,6 +5,7 @@ defmodule EnfermedadesApp.Application.Enfermedades.Queries.GetEnfermedadByIdQuer
 
   alias EnfermedadesApp.Application.Enfermedades.DTOs.EnfermedadResponseDTO
   alias EnfermedadesApp.Application.Enfermedades.EnfermedadSupport
+  alias EnfermedadesApp.Application.Enfermedades.Mappers.EnfermedadMapper
 
   @doc """
   Fetches the enfermedad identified by `enfermedad_id` and maps it to `EnfermedadResponseDTO`.
@@ -21,7 +22,7 @@ defmodule EnfermedadesApp.Application.Enfermedades.Queries.GetEnfermedadByIdQuer
       )
 
     with {:ok, enfermedad} <- repo.get_by_id(enfermedad_id) do
-      {:ok, EnfermedadResponseDTO.from_domain(enfermedad)}
+      {:ok, EnfermedadMapper.to_response(enfermedad)}
     end
   end
 end

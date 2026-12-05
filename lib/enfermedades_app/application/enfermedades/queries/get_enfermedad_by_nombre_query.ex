@@ -5,6 +5,7 @@ defmodule EnfermedadesApp.Application.Enfermedades.Queries.GetEnfermedadByNombre
 
   alias EnfermedadesApp.Application.Enfermedades.DTOs.EnfermedadResponseDTO
   alias EnfermedadesApp.Application.Enfermedades.EnfermedadSupport
+  alias EnfermedadesApp.Application.Enfermedades.Mappers.EnfermedadMapper
 
   @doc """
   Validates/normalizes `raw_nombre` and fetches the matching `EnfermedadResponseDTO`.
@@ -22,7 +23,7 @@ defmodule EnfermedadesApp.Application.Enfermedades.Queries.GetEnfermedadByNombre
 
     with {:ok, normalized_nombre} <- EnfermedadSupport.validate_nombre(raw_nombre),
          {:ok, enfermedad} <- repo.get_by_nombre(normalized_nombre) do
-      {:ok, EnfermedadResponseDTO.from_domain(enfermedad)}
+      {:ok, EnfermedadMapper.to_response(enfermedad)}
     end
   end
 end
