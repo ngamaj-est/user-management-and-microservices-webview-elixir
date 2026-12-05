@@ -36,9 +36,12 @@ defmodule EnfermedadesApp.Application.Users.UserSupport do
   @spec resolve_optional_adapter(keyword(), atom(), atom()) :: module() | nil
   def resolve_optional_adapter(opts, opt_key, config_key)
       when is_list(opts) and is_atom(opt_key) and is_atom(config_key) do
-    Keyword.get(opts, opt_key) ||
-      Keyword.get(opts, config_key) ||
+    with :error <- Keyword.fetch(opts, opt_key),
+         :error <- Keyword.fetch(opts, config_key) do
       Application.get_env(:enfermedades_app, config_key)
+    else
+      {:ok, adapter} -> adapter
+    end
   end
 
   @doc """
