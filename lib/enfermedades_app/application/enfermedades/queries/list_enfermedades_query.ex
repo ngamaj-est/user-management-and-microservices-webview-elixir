@@ -9,6 +9,7 @@ defmodule EnfermedadesApp.Application.Enfermedades.Queries.ListEnfermedadesQuery
   }
 
   alias EnfermedadesApp.Application.Enfermedades.EnfermedadSupport
+  alias EnfermedadesApp.Application.Enfermedades.Mappers.EnfermedadMapper
 
   @doc """
   Executes the enfermedad list query from a `ListEnfermedadesQueryDTO` or parameter map.
@@ -20,7 +21,7 @@ defmodule EnfermedadesApp.Application.Enfermedades.Queries.ListEnfermedadesQuery
   def execute(%ListEnfermedadesQueryDTO{} = query_dto, opts) when is_list(opts) do
     with {:ok, %{items: items, total: total}} <- fetch_enfermedades(query_dto, opts) do
       {:ok,
-       EnfermedadListResponseDTO.from_domain(items,
+       EnfermedadMapper.to_list_response(items,
          page: query_dto.page,
          per_page: query_dto.per_page,
          total: total
@@ -30,7 +31,7 @@ defmodule EnfermedadesApp.Application.Enfermedades.Queries.ListEnfermedadesQuery
 
   def execute(params, opts) when is_map(params) and is_list(opts) do
     params
-    |> ListEnfermedadesQueryDTO.from_params()
+    |> EnfermedadMapper.to_list_query_dto()
     |> execute(opts)
   end
 
@@ -49,7 +50,7 @@ defmodule EnfermedadesApp.Application.Enfermedades.Queries.ListEnfermedadesQuery
             :disease_repository_adapter
           )
 
-        filters = ListEnfermedadesQueryDTO.to_filters(query_dto)
+        filters = EnfermedadMapper.to_list_filters(query_dto)
 
         with {:ok, items} <- repo.list(filters) do
           {:ok, %{items: items, total: length(items)}}

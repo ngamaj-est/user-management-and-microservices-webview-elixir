@@ -10,9 +10,8 @@ defmodule EnfermedadesApp.Application.Enfermedades.Commands.CreateEnfermedadComm
   }
 
   alias EnfermedadesApp.Application.Enfermedades.EnfermedadSupport
-  alias EnfermedadesApp.Domain.Enfermedades.Events.EnfermedadCreatedEvent
+  alias EnfermedadesApp.Application.Enfermedades.Mappers.{EnfermedadEventMapper, EnfermedadMapper}
   alias EnfermedadesApp.Domain.Enfermedades.Exceptions.EnfermedadAlreadyExistsException
-  alias EnfermedadesApp.Domain.Enfermedades.Models.Enfermedad
 
   @doc """
   Executes enfermedad creation from a `CreateEnfermedadDTO` or parameter map.
@@ -32,16 +31,17 @@ defmodule EnfermedadesApp.Application.Enfermedades.Commands.CreateEnfermedadComm
 
     with {:ok, normalized_nombre} <- EnfermedadSupport.validate_nombre(dto.nombre),
          :ok <- ensure_nombre_available(repo, normalized_nombre),
-         {:ok, enfermedad} <- build_enfermedad(dto, normalized_nombre),
+         {:ok, enfermedad} <- EnfermedadMapper.to_domain(dto, %{nombre: normalized_nombre}),
          {:ok, saved} <- repo.create(enfermedad),
-         :ok <- EnfermedadSupport.publish_event(EnfermedadCreatedEvent.new(saved), opts) do
-      {:ok, EnfermedadResponseDTO.from_domain(saved)}
+         :ok <-
+           EnfermedadSupport.publish_event(EnfermedadEventMapper.to_created_event(saved), opts) do
+      {:ok, EnfermedadMapper.to_response(saved)}
     end
   end
 
   def execute(params, opts) when is_map(params) and is_list(opts) do
     params
-    |> CreateEnfermedadDTO.from_params()
+    |> EnfermedadMapper.to_create_dto()
     |> execute(opts)
   end
 
@@ -51,18 +51,5 @@ defmodule EnfermedadesApp.Application.Enfermedades.Commands.CreateEnfermedadComm
     else
       :ok
     end
-  end
-
-  defp build_enfermedad(dto, nombre) do
-    Enfermedad.create(%{
-      nombre: nombre,
-      nombre_cientifico: dto.nombre_cientifico,
-      nivel_gravedad: dto.nivel_gravedad,
-      sintomas: dto.sintomas,
-      medicamentos: dto.medicamentos,
-      es_contagiosa: dto.es_contagiosa,
-      es_cubierta_por_pos: dto.es_cubierta_por_pos,
-      requiere_incapacidad: dto.requiere_incapacidad
-    })
   end
 end
