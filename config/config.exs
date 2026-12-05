@@ -82,7 +82,11 @@ config :enfermedades_app,
   token_provider_adapter: EnfermedadesApp.Infrastructure.Security.GuardianTokenProvider,
   user_command_port: EnfermedadesApp.Application.Users.Services.UserApplicationService,
   user_query_port: EnfermedadesApp.Application.Users.Services.UserApplicationService,
-  user_auth_port: EnfermedadesApp.Application.Users.Services.UserApplicationService
+  user_auth_port: EnfermedadesApp.Application.Users.Services.UserApplicationService,
+  enfermedad_command_port:
+    EnfermedadesApp.Application.Enfermedades.Services.EnfermedadApplicationService,
+  enfermedad_query_port:
+    EnfermedadesApp.Application.Enfermedades.Services.EnfermedadApplicationService
 
 # Configuración de JWT con Guardian
 config :enfermedades_app, EnfermedadesApp.Infrastructure.Security.Guardian,
