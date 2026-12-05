@@ -1,6 +1,7 @@
 defmodule EnfermedadesAppWeb.Router do
   use EnfermedadesAppWeb, :router
 
+  alias EnfermedadesApp.Infrastructure.Adapters.Http.Enfermedades.Controllers.EnfermedadController
   alias EnfermedadesApp.Infrastructure.Adapters.Http.Users.Controllers.UserController
   alias EnfermedadesApp.Infrastructure.Security.AuthPipeline
   alias EnfermedadesApp.Infrastructure.Security.Plugs.{EnsureActiveUserPlug, RequireRolePlug}
@@ -49,7 +50,7 @@ defmodule EnfermedadesAppWeb.Router do
     post "/users", UserController, :create
   end
 
-  # Authenticated User API endpoints
+  # Authenticated User & Enfermedades read API endpoints
   scope "/api" do
     pipe_through [:api, :api_authenticated]
 
@@ -58,15 +59,24 @@ defmodule EnfermedadesAppWeb.Router do
     put "/users/:id", UserController, :update
     patch "/users/:id", UserController, :update
     patch "/users/:id/password", UserController, :change_password
+
+    get "/enfermedades", EnfermedadController, :index
+    get "/enfermedades/nombre/:nombre", EnfermedadController, :show_by_nombre
+    get "/enfermedades/:id", EnfermedadController, :show
   end
 
-  # Admin-only User management endpoints
+  # Admin-only User & Enfermedades write/management endpoints
   scope "/api" do
     pipe_through [:api, :api_authenticated, :api_admin]
 
     delete "/users/:id", UserController, :delete
     patch "/users/:id/activate", UserController, :activate
     patch "/users/:id/deactivate", UserController, :deactivate
+
+    post "/enfermedades", EnfermedadController, :create
+    put "/enfermedades/:id", EnfermedadController, :update
+    patch "/enfermedades/:id", EnfermedadController, :update
+    delete "/enfermedades/:id", EnfermedadController, :delete
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
