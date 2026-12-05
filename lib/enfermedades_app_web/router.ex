@@ -43,8 +43,15 @@ defmodule EnfermedadesAppWeb.Router do
     live_session :authenticated,
       on_mount: [{EnfermedadesAppWeb.Live.AuthHook, :require_authenticated_user}] do
       live "/", DashboardLive, :index
-      live "/enfermedades", DashboardLive, :enfermedades
-      live "/users", DashboardLive, :users
+      live "/enfermedades", EnfermedadesLive, :index
+      live "/enfermedades/new", EnfermedadesLive, :new
+      live "/enfermedades/:id", EnfermedadesLive, :show
+      live "/enfermedades/:id/edit", EnfermedadesLive, :edit
+      live "/users", UsersLive, :index
+      live "/users/new", UsersLive, :new
+      live "/users/:id", UsersLive, :show
+      live "/users/:id/edit", UsersLive, :edit
+      live "/users/:id/password", UsersLive, :password
     end
   end
 

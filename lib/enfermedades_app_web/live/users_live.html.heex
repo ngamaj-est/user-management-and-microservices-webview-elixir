@@ -1,0 +1,30 @@
+<Layouts.app flash={@flash} current_scope={@current_scope} active_nav={:users}>
+  <section id="users-live-page" class="space-y-6">
+    <HeaderFiltersComponents.page_header total_count={@total_count} />
+    <HeaderFiltersComponents.filters_bar filter_form={@filter_form} lookup_form={@lookup_form} />
+    <TableComponents.users_table
+      streams_users={@streams.users}
+      users_empty?={@users_empty?}
+      admin?={@current_scope.admin?}
+      page={@page}
+      total_pages={@total_pages}
+      total_count={@total_count}
+    />
+    <FormComponents.user_form_panel
+      :if={@live_action in [:new, :edit] and is_map(@user_form)}
+      live_action={@live_action}
+      user_form={@user_form}
+      form_error={@form_error}
+    />
+    <FormComponents.password_panel
+      :if={@live_action == :password and is_map(@selected_user) and is_map(@password_form)}
+      user={@selected_user}
+      password_form={@password_form}
+      form_error={@form_error}
+    />
+    <DetailComponents.user_detail_panel
+      :if={@live_action == :show and is_map(@selected_user)}
+      user={@selected_user}
+    />
+  </section>
+</Layouts.app>
