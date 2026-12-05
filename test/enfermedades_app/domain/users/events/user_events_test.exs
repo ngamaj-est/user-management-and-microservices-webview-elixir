@@ -58,12 +58,14 @@ defmodule EnfermedadesApp.Domain.Users.Events.UserEventsTest do
       assert Enum.sort(event.changed_fields) == [:name, :role]
     end
 
-    test "accepts explicit changed_fields and metadata overrides", %{user: user} do
+    test "accepts explicit changed_fields, filters invalid fields, and diffs against maps", %{
+      user: user
+    } do
       occurred_at = ~U[2026-12-04 12:00:00Z]
 
       event =
         UserUpdatedEvent.new(user,
-          changed_fields: [:email],
+          changed_fields: [:email, :email, :password_hash, :unknown],
           event_id: "custom-event-id",
           occurred_at: occurred_at
         )
@@ -71,6 +73,10 @@ defmodule EnfermedadesApp.Domain.Users.Events.UserEventsTest do
       assert event.event_id == "custom-event-id"
       assert event.occurred_at == occurred_at
       assert event.changed_fields == [:email]
+
+      map_diff = UserUpdatedEvent.new(%{id: 42, name: "New Name"}, previous_user: user)
+      assert map_diff.user_id == 42
+      assert map_diff.changed_fields == [:name]
     end
   end
 
@@ -101,23 +107,29 @@ defmodule EnfermedadesApp.Domain.Users.Events.UserEventsTest do
   end
 
   describe "UserActivatedEvent and UserDeactivatedEvent" do
-    test "creates activation and deactivation events", %{user: user} do
+    test "creates activation and deactivation events and enforces target status", %{user: user} do
       deactivated = User.deactivate(user)
       deactivated_event = UserDeactivatedEvent.new(deactivated)
       assert deactivated_event.event_type == "user.deactivated"
       assert deactivated_event.user_id == 42
       assert deactivated_event.status == :inactive
 
+      assert UserDeactivatedEvent.new(user).status == :inactive
+      assert UserDeactivatedEvent.new(%{id: 42, status: :active}).status == :inactive
+
       reactivated = User.activate(deactivated)
       activated_event = UserActivatedEvent.new(reactivated)
       assert activated_event.event_type == "user.activated"
       assert activated_event.user_id == 42
       assert activated_event.status == :active
+
+      assert UserActivatedEvent.new(deactivated).status == :active
+      assert UserActivatedEvent.new(%{id: 42, status: :inactive}).status == :active
     end
   end
 
   describe "UserEvent helpers" do
-    test "normalizes id maps and serializes event envelope", %{user: user} do
+    test "normalizes id maps, supports keyword lists, and validates metadata", %{user: user} do
       occurred_at = ~U[2026-12-04 12:00:00Z]
 
       event =
@@ -144,7 +156,17 @@ defmodule EnfermedadesApp.Domain.Users.Events.UserEventsTest do
       assert from_map.user_id == 77
       assert from_map.email == "x@y.com"
 
+      from_kw = UserPasswordChangedEvent.new(id: 88, email: "kw@y.com")
+      assert from_kw.user_id == 88
+      assert from_kw.email == "kw@y.com"
+
+      sanitized = UserCreatedEvent.new(user, event_id: "", occurred_at: "invalid")
+      assert sanitized.event_id != ""
+      assert %DateTime{} = sanitized.occurred_at
+      assert UserEvent.domain_event?(sanitized)
+
       refute UserEvent.domain_event?(%{event_type: "user.created"})
+      refute UserEvent.domain_event?(%{event | event_id: ""})
     end
   end
 end
