@@ -25,6 +25,7 @@ defmodule EnfermedadesApp.Domain.Users.Events.UserPasswordChangedEvent do
   @doc """
   Creates a `UserPasswordChangedEvent` from a `%User{}` struct or attribute collection.
   """
+  @spec new(User.t() | map() | keyword(), keyword()) :: t()
   def new(user_or_attrs, opts \\ []) do
     UserEvent.from_user(__MODULE__, @event_type, user_or_attrs, @fields, opts)
   end

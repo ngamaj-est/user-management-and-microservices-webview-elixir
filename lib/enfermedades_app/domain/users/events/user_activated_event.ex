@@ -22,13 +22,6 @@ defmodule EnfermedadesApp.Domain.Users.Events.UserActivatedEvent do
   @enforce_keys [:event_id, :event_type, :occurred_at]
   defstruct [:event_id, :event_type, :occurred_at, :user_id, :email, status: :active]
 
-  @spec new(keyword() | map()) :: %{
-          __struct__: atom(),
-          event_id: binary(),
-          event_type: binary(),
-          occurred_at: DateTime.t(),
-          user_id: nil | binary() | integer()
-        }
   @doc """
   Creates a `UserActivatedEvent` from a `%User{}` struct or attribute collection.
 

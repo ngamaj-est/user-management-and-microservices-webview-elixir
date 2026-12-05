@@ -23,6 +23,7 @@ defmodule EnfermedadesApp.Domain.Users.Events.UserDeletedEvent do
   @doc """
   Creates a `UserDeletedEvent` from a `%User{}` struct, attribute collection, or user ID.
   """
+  @spec new(User.t() | map() | keyword() | integer() | String.t(), keyword()) :: t()
   def new(user_or_id, opts \\ [])
 
   def new(user_id, opts) when is_integer(user_id) or (is_binary(user_id) and user_id != "") do
