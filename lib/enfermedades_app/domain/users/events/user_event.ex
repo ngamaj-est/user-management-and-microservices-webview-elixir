@@ -8,13 +8,7 @@ defmodule EnfermedadesApp.Domain.Users.Events.UserEvent do
 
   alias EnfermedadesApp.Domain.Users.Models.User
 
-  @type t :: %{
-          __struct__: module(),
-          event_id: String.t(),
-          event_type: String.t(),
-          occurred_at: DateTime.t(),
-          user_id: integer() | String.t() | nil
-        }
+  @type t :: struct()
 
   @event_namespace "Elixir.EnfermedadesApp.Domain.Users.Events."
   @metadata_fields [:event_id, :event_type, :occurred_at, :user_id]
