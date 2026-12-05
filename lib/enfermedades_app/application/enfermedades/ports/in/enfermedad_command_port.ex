@@ -6,21 +6,25 @@ defmodule EnfermedadesApp.Application.Enfermedades.Ports.In.EnfermedadCommandPor
   trigger state-changing Enfermedad operations without coupling to command handlers.
   """
 
+  alias EnfermedadesApp.Application.Enfermedades.DTOs.{
+    CreateEnfermedadDTO,
+    EnfermedadResponseDTO,
+    UpdateEnfermedadDTO
+  }
+
   @type enfermedad_id :: integer() | String.t()
-  @type command_input :: struct() | map()
-  @type command_output :: struct() | map()
 
   @doc """
   Creates a new Enfermedad record.
   """
-  @callback create_enfermedad(command_input(), keyword()) ::
-              {:ok, command_output()} | {:error, term()}
+  @callback create_enfermedad(CreateEnfermedadDTO.t() | map(), keyword()) ::
+              {:ok, EnfermedadResponseDTO.t()} | {:error, term()}
 
   @doc """
   Updates an existing Enfermedad record.
   """
-  @callback update_enfermedad(enfermedad_id(), command_input(), keyword()) ::
-              {:ok, command_output()} | {:error, term()}
+  @callback update_enfermedad(enfermedad_id(), UpdateEnfermedadDTO.t() | map(), keyword()) ::
+              {:ok, EnfermedadResponseDTO.t()} | {:error, term()}
 
   @doc """
   Deletes an Enfermedad record by identifier.

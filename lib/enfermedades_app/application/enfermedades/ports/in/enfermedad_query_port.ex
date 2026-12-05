@@ -6,25 +6,29 @@ defmodule EnfermedadesApp.Application.Enfermedades.Ports.In.EnfermedadQueryPort 
   coupling to concrete query handlers or repository implementations.
   """
 
+  alias EnfermedadesApp.Application.Enfermedades.DTOs.{
+    EnfermedadListResponseDTO,
+    EnfermedadResponseDTO,
+    ListEnfermedadesQueryDTO
+  }
+
   @type enfermedad_id :: integer() | String.t()
-  @type query_input :: struct() | map()
-  @type query_output :: struct() | map()
 
   @doc """
   Retrieves a single Enfermedad by unique identifier.
   """
   @callback get_enfermedad_by_id(enfermedad_id(), keyword()) ::
-              {:ok, query_output()} | {:error, term()}
+              {:ok, EnfermedadResponseDTO.t()} | {:error, term()}
 
   @doc """
   Retrieves a single Enfermedad by unique name (`nombre`).
   """
   @callback get_enfermedad_by_nombre(String.t(), keyword()) ::
-              {:ok, query_output()} | {:error, term()}
+              {:ok, EnfermedadResponseDTO.t()} | {:error, term()}
 
   @doc """
   Retrieves a filtered and paginated list of Enfermedades.
   """
-  @callback list_enfermedades(query_input(), keyword()) ::
-              {:ok, query_output()} | {:error, term()}
+  @callback list_enfermedades(ListEnfermedadesQueryDTO.t() | map(), keyword()) ::
+              {:ok, EnfermedadListResponseDTO.t()} | {:error, term()}
 end
