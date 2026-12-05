@@ -23,11 +23,9 @@ defmodule EnfermedadesApp.Domain.Users.Events.UserPasswordChangedEvent do
   defstruct [:event_id, :event_type, :occurred_at | @fields]
 
   @doc """
-  Creates a `UserPasswordChangedEvent` from a `%User{}` struct or attribute map.
+  Creates a `UserPasswordChangedEvent` from a `%User{}` struct or attribute collection.
   """
-  @spec new(User.t() | map() | keyword(), keyword()) :: t()
   def new(user_or_attrs, opts \\ []) do
-    attrs = UserEvent.extract_user_attrs(user_or_attrs, @fields)
-    UserEvent.build(__MODULE__, @event_type, attrs, opts)
+    UserEvent.from_user(__MODULE__, @event_type, user_or_attrs, @fields, opts)
   end
 end

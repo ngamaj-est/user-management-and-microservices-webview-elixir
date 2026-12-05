@@ -21,17 +21,15 @@ defmodule EnfermedadesApp.Domain.Users.Events.UserDeletedEvent do
   defstruct [:event_id, :event_type, :occurred_at | @fields]
 
   @doc """
-  Creates a `UserDeletedEvent` from a `%User{}` struct, attribute map, or user ID.
+  Creates a `UserDeletedEvent` from a `%User{}` struct, attribute collection, or user ID.
   """
-  @spec new(User.t() | map() | keyword() | integer() | String.t(), keyword()) :: t()
   def new(user_or_id, opts \\ [])
 
-  def new(user_id, opts) when is_integer(user_id) or is_binary(user_id) do
+  def new(user_id, opts) when is_integer(user_id) or (is_binary(user_id) and user_id != "") do
     UserEvent.build(__MODULE__, @event_type, %{user_id: user_id}, opts)
   end
 
   def new(user_or_attrs, opts) do
-    attrs = UserEvent.extract_user_attrs(user_or_attrs, @fields)
-    UserEvent.build(__MODULE__, @event_type, attrs, opts)
+    UserEvent.from_user(__MODULE__, @event_type, user_or_attrs, @fields, opts)
   end
 end

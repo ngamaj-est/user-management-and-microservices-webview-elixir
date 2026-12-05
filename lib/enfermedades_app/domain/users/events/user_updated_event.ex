@@ -27,37 +27,49 @@ defmodule EnfermedadesApp.Domain.Users.Events.UserUpdatedEvent do
   defstruct [:event_id, :event_type, :occurred_at, changed_fields: []] ++ @fields
 
   @doc """
-  Creates a `UserUpdatedEvent` from a `%User{}` struct or attribute map.
+  Creates a `UserUpdatedEvent` from a `%User{}` struct or attribute collection.
 
   Accepts `:changed_fields` or `:previous_user` in `opts` to record which
   non-sensitive fields changed.
   """
-  @spec new(User.t() | map() | keyword(), keyword()) :: t()
   def new(user_or_attrs, opts \\ []) do
-    attrs =
-      user_or_attrs
-      |> UserEvent.extract_user_attrs(@fields)
-      |> Map.put(:changed_fields, resolve_changed_fields(user_or_attrs, opts))
+    changed_fields = resolve_changed_fields(user_or_attrs, opts)
 
-    UserEvent.build(__MODULE__, @event_type, attrs, opts)
+    UserEvent.from_user(__MODULE__, @event_type, user_or_attrs, @fields, opts, %{
+      changed_fields: changed_fields
+    })
   end
 
   defp resolve_changed_fields(user_or_attrs, opts) do
-    cond do
-      is_list(Keyword.get(opts, :changed_fields)) ->
-        Keyword.fetch!(opts, :changed_fields)
+    case Keyword.fetch(opts, :changed_fields) do
+      {:ok, fields} when is_list(fields) ->
+        fields
+        |> Enum.filter(&(&1 in @tracked_fields))
+        |> Enum.uniq()
 
-      match?(%User{}, user_or_attrs) and match?(%User{}, Keyword.get(opts, :previous_user)) ->
-        diff_user_fields(Keyword.fetch!(opts, :previous_user), user_or_attrs)
+      _ ->
+        case Keyword.get(opts, :previous_user) do
+          %User{} = previous when is_map(user_or_attrs) ->
+            diff_user_fields(previous, user_or_attrs)
 
-      true ->
-        []
+          _ ->
+            []
+        end
     end
   end
 
   defp diff_user_fields(%User{} = previous, %User{} = current) do
     Enum.filter(@tracked_fields, fn field ->
       Map.get(previous, field) != Map.get(current, field)
+    end)
+  end
+
+  defp diff_user_fields(%User{} = previous, attrs) when is_map(attrs) do
+    Enum.filter(@tracked_fields, fn field ->
+      case Map.fetch(attrs, field) do
+        {:ok, new_value} -> Map.get(previous, field) != new_value
+        :error -> false
+      end
     end)
   end
 end

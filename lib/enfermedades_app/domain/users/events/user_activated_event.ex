@@ -8,7 +8,7 @@ defmodule EnfermedadesApp.Domain.Users.Events.UserActivatedEvent do
   alias EnfermedadesApp.Domain.Users.Models.User
 
   @event_type "user.activated"
-  @fields [:user_id, :email, :status]
+  @fields [:user_id, :email]
 
   @type t :: %__MODULE__{
           event_id: String.t(),
@@ -20,21 +20,22 @@ defmodule EnfermedadesApp.Domain.Users.Events.UserActivatedEvent do
         }
 
   @enforce_keys [:event_id, :event_type, :occurred_at]
-  defstruct [
-    :event_id,
-    :event_type,
-    :occurred_at,
-    :user_id,
-    :email,
-    status: UserStatusEnum.active()
-  ]
+  defstruct [:event_id, :event_type, :occurred_at, :user_id, :email, status: :active]
 
+  @spec new(keyword() | map()) :: %{
+          __struct__: atom(),
+          event_id: binary(),
+          event_type: binary(),
+          occurred_at: DateTime.t(),
+          user_id: nil | binary() | integer()
+        }
   @doc """
-  Creates a `UserActivatedEvent` from a `%User{}` struct or attribute map.
+  Creates a `UserActivatedEvent` from a `%User{}` struct or attribute collection.
+
+  Always records `status: :active` regardless of the input's previous status.
   """
   @spec new(User.t() | map() | keyword(), keyword()) :: t()
   def new(user_or_attrs, opts \\ []) do
-    attrs = UserEvent.extract_user_attrs(user_or_attrs, @fields)
-    UserEvent.build(__MODULE__, @event_type, attrs, opts)
+    UserEvent.from_user(__MODULE__, @event_type, user_or_attrs, @fields, opts, %{status: :active})
   end
 end
