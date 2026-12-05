@@ -72,8 +72,12 @@ config :enfermedades_app,
     EnfermedadesApp.Infrastructure.Adapters.Persistence.Postgres.UserPostgresAdapter,
   user_read_query_adapter:
     EnfermedadesApp.Infrastructure.Adapters.Persistence.Postgres.UserPostgresAdapter,
+  enfermedad_repository_adapter:
+    EnfermedadesApp.Infrastructure.Adapters.Persistence.Postgres.EnfermedadPostgresAdapter,
+  enfermedad_read_query_adapter:
+    EnfermedadesApp.Infrastructure.Adapters.Persistence.Postgres.EnfermedadPostgresAdapter,
   disease_repository_adapter:
-    EnfermedadesApp.Infrastructure.Adapters.Persistence.Postgres.DiseasePostgresAdapter,
+    EnfermedadesApp.Infrastructure.Adapters.Persistence.Postgres.EnfermedadPostgresAdapter,
   password_hasher_adapter: EnfermedadesApp.Infrastructure.Security.BcryptPasswordHasher,
   token_provider_adapter: EnfermedadesApp.Infrastructure.Security.GuardianTokenProvider,
   user_command_port: EnfermedadesApp.Application.Users.Services.UserApplicationService,
