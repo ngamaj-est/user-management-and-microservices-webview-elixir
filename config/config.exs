@@ -70,6 +70,8 @@ config :phoenix, :json_library, Jason
 config :enfermedades_app,
   user_repository_adapter:
     EnfermedadesApp.Infrastructure.Adapters.Persistence.Postgres.UserPostgresAdapter,
+  user_read_query_adapter:
+    EnfermedadesApp.Infrastructure.Adapters.Persistence.Postgres.UserPostgresAdapter,
   disease_repository_adapter:
     EnfermedadesApp.Infrastructure.Adapters.Persistence.Postgres.DiseasePostgresAdapter,
   password_hasher_adapter: EnfermedadesApp.Infrastructure.Security.BcryptPasswordHasher
