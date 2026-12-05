@@ -1,6 +1,10 @@
 defmodule EnfermedadesAppWeb.Router do
   use EnfermedadesAppWeb, :router
 
+  alias EnfermedadesApp.Infrastructure.Adapters.Http.Users.Controllers.UserController
+  alias EnfermedadesApp.Infrastructure.Security.AuthPipeline
+  alias EnfermedadesApp.Infrastructure.Security.Plugs.{EnsureActiveUserPlug, RequireRolePlug}
+
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
@@ -12,6 +16,16 @@ defmodule EnfermedadesAppWeb.Router do
 
   pipeline :api do
     plug :accepts, ["json"]
+    plug OpenApiSpex.Plug.PutApiSpec, module: EnfermedadesAppWeb.ApiSpec
+  end
+
+  pipeline :api_authenticated do
+    plug AuthPipeline
+    plug EnsureActiveUserPlug
+  end
+
+  pipeline :api_admin do
+    plug RequireRolePlug, roles: [:admin]
   end
 
   scope "/", EnfermedadesAppWeb do
@@ -20,10 +34,40 @@ defmodule EnfermedadesAppWeb.Router do
     get "/", PageController, :home
   end
 
-  # Other scopes may use custom stacks.
-  # scope "/api", EnfermedadesAppWeb do
-  #   pipe_through :api
-  # end
+  scope "/" do
+    pipe_through :browser
+
+    get "/swaggerui", OpenApiSpex.Plug.SwaggerUI, path: "/api/openapi"
+  end
+
+  # Public API endpoints
+  scope "/api" do
+    pipe_through :api
+
+    get "/openapi", OpenApiSpex.Plug.RenderSpec, :show
+    post "/users/login", UserController, :login
+    post "/users", UserController, :create
+  end
+
+  # Authenticated User API endpoints
+  scope "/api" do
+    pipe_through [:api, :api_authenticated]
+
+    get "/users", UserController, :index
+    get "/users/:id", UserController, :show
+    put "/users/:id", UserController, :update
+    patch "/users/:id", UserController, :update
+    patch "/users/:id/password", UserController, :change_password
+  end
+
+  # Admin-only User management endpoints
+  scope "/api" do
+    pipe_through [:api, :api_authenticated, :api_admin]
+
+    delete "/users/:id", UserController, :delete
+    patch "/users/:id/activate", UserController, :activate
+    patch "/users/:id/deactivate", UserController, :deactivate
+  end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
   if Application.compile_env(:enfermedades_app, :dev_routes) do
