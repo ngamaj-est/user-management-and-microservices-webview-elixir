@@ -32,7 +32,20 @@ defmodule EnfermedadesAppWeb.Router do
   scope "/", EnfermedadesAppWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
+    post "/session", SessionController, :create
+    delete "/session", SessionController, :delete
+
+    live_session :public_auth,
+      on_mount: [{EnfermedadesAppWeb.Live.AuthHook, :redirect_if_authenticated}] do
+      live "/login", LoginLive, :index
+    end
+
+    live_session :authenticated,
+      on_mount: [{EnfermedadesAppWeb.Live.AuthHook, :require_authenticated_user}] do
+      live "/", DashboardLive, :index
+      live "/enfermedades", DashboardLive, :enfermedades
+      live "/users", DashboardLive, :users
+    end
   end
 
   scope "/" do
