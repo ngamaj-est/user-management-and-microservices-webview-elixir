@@ -27,6 +27,7 @@ defmodule EnfermedadesApp.Domain.Users.Events.UserDeactivatedEvent do
 
   Always records `status: :inactive` regardless of the input's previous status.
   """
+  @spec new(User.t() | map() | keyword(), keyword()) :: t()
   def new(user_or_attrs, opts \\ []) do
     UserEvent.from_user(__MODULE__, @event_type, user_or_attrs, @fields, opts, %{
       status: :inactive
