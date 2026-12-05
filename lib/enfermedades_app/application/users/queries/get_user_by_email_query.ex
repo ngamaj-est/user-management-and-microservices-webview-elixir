@@ -4,6 +4,7 @@ defmodule EnfermedadesApp.Application.Users.Queries.GetUserByEmailQuery do
   """
 
   alias EnfermedadesApp.Application.Users.DTOs.UserResponseDTO
+  alias EnfermedadesApp.Application.Users.Mappers.UserMapper
   alias EnfermedadesApp.Application.Users.UserSupport
 
   @doc """
@@ -15,7 +16,7 @@ defmodule EnfermedadesApp.Application.Users.Queries.GetUserByEmailQuery do
 
     with {:ok, normalized_email} <- UserSupport.validate_email(raw_email),
          {:ok, user} <- user_repo.get_by_email(normalized_email) do
-      {:ok, UserResponseDTO.from_domain(user)}
+      {:ok, UserMapper.to_response(user)}
     end
   end
 end

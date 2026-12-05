@@ -5,10 +5,9 @@ defmodule EnfermedadesApp.Application.Users.Commands.CreateUserCommand do
   """
 
   alias EnfermedadesApp.Application.Users.DTOs.{CreateUserDTO, UserResponseDTO}
+  alias EnfermedadesApp.Application.Users.Mappers.{UserEventMapper, UserMapper}
   alias EnfermedadesApp.Application.Users.UserSupport
-  alias EnfermedadesApp.Domain.Users.Events.UserCreatedEvent
   alias EnfermedadesApp.Domain.Users.Exceptions.UserAlreadyExistsException
-  alias EnfermedadesApp.Domain.Users.Models.User
 
   @doc """
   Executes user creation from a `CreateUserDTO` or parameter map.
@@ -25,10 +24,10 @@ defmodule EnfermedadesApp.Application.Users.Commands.CreateUserCommand do
          :ok <- ensure_email_available(user_repo, normalized_email),
          :ok <- UserSupport.validate_raw_password(dto.password),
          password_hash <- hasher.hash_password(dto.password),
-         {:ok, user} <- build_user(dto, normalized_email, password_hash),
+         {:ok, user} <- UserMapper.to_domain(dto, password_hash, %{email: normalized_email}),
          {:ok, saved_user} <- user_repo.create(user),
-         :ok <- UserSupport.publish_event(UserCreatedEvent.new(saved_user), opts) do
-      response = UserResponseDTO.from_domain(saved_user)
+         :ok <- UserSupport.publish_event(UserEventMapper.to_created_event(saved_user), opts) do
+      response = UserMapper.to_response(saved_user)
       _ = UserSupport.notify(:notify_welcome, response, opts)
       {:ok, response}
     end
@@ -36,7 +35,7 @@ defmodule EnfermedadesApp.Application.Users.Commands.CreateUserCommand do
 
   def execute(params, opts) when is_map(params) and is_list(opts) do
     params
-    |> CreateUserDTO.from_params()
+    |> UserMapper.to_create_dto()
     |> execute(opts)
   end
 
@@ -46,16 +45,5 @@ defmodule EnfermedadesApp.Application.Users.Commands.CreateUserCommand do
     else
       :ok
     end
-  end
-
-  defp build_user(dto, email, password_hash) do
-    User.create(%{
-      name: dto.name,
-      email: email,
-      password_hash: password_hash,
-      role: dto.role,
-      role_id: dto.role_id,
-      status: dto.status
-    })
   end
 end

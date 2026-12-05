@@ -4,6 +4,7 @@ defmodule EnfermedadesApp.Application.Users.Commands.LoginUserCommand do
   """
 
   alias EnfermedadesApp.Application.Users.DTOs.{AuthUserResponseDTO, LoginUserDTO}
+  alias EnfermedadesApp.Application.Users.Mappers.UserAuthMapper
   alias EnfermedadesApp.Application.Users.UserSupport
 
   alias EnfermedadesApp.Domain.Users.Exceptions.{
@@ -31,13 +32,13 @@ defmodule EnfermedadesApp.Application.Users.Commands.LoginUserCommand do
          :ok <- verify_password(hasher, dto.password, user),
          :ok <- User.ensure_active(user),
          {:ok, token} <- token_provider.generate_token(user) do
-      {:ok, AuthUserResponseDTO.from_domain(user, token)}
+      {:ok, UserAuthMapper.to_auth_response(user, token)}
     end
   end
 
   def execute(params, opts) when is_map(params) and is_list(opts) do
     params
-    |> LoginUserDTO.from_params()
+    |> UserAuthMapper.to_login_dto()
     |> execute(opts)
   end
 

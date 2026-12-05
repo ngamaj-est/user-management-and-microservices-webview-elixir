@@ -4,6 +4,7 @@ defmodule EnfermedadesApp.Application.Users.Queries.ListUsersQuery do
   """
 
   alias EnfermedadesApp.Application.Users.DTOs.{ListUsersQueryDTO, UserListResponseDTO}
+  alias EnfermedadesApp.Application.Users.Mappers.UserMapper
   alias EnfermedadesApp.Application.Users.UserSupport
 
   @doc """
@@ -16,7 +17,7 @@ defmodule EnfermedadesApp.Application.Users.Queries.ListUsersQuery do
   def execute(%ListUsersQueryDTO{} = query_dto, opts) when is_list(opts) do
     with {:ok, %{items: items, total: total}} <- fetch_users(query_dto, opts) do
       {:ok,
-       UserListResponseDTO.from_domain(items,
+       UserMapper.to_list_response(items,
          page: query_dto.page,
          per_page: query_dto.per_page,
          total: total
@@ -26,7 +27,7 @@ defmodule EnfermedadesApp.Application.Users.Queries.ListUsersQuery do
 
   def execute(params, opts) when is_map(params) and is_list(opts) do
     params
-    |> ListUsersQueryDTO.from_params()
+    |> UserMapper.to_list_query_dto()
     |> execute(opts)
   end
 
@@ -34,7 +35,7 @@ defmodule EnfermedadesApp.Application.Users.Queries.ListUsersQuery do
     case UserSupport.resolve_optional_adapter(opts, :read_query, :user_read_query_adapter) do
       nil ->
         user_repo = UserSupport.resolve_adapter!(opts, :user_repository, :user_repository_adapter)
-        filters = ListUsersQueryDTO.to_filters(query_dto)
+        filters = UserMapper.to_list_filters(query_dto)
 
         with {:ok, items} <- user_repo.list(filters) do
           {:ok, %{items: items, total: length(items)}}
