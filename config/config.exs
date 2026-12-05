@@ -75,7 +75,10 @@ config :enfermedades_app,
   disease_repository_adapter:
     EnfermedadesApp.Infrastructure.Adapters.Persistence.Postgres.DiseasePostgresAdapter,
   password_hasher_adapter: EnfermedadesApp.Infrastructure.Security.BcryptPasswordHasher,
-  token_provider_adapter: EnfermedadesApp.Infrastructure.Security.GuardianTokenProvider
+  token_provider_adapter: EnfermedadesApp.Infrastructure.Security.GuardianTokenProvider,
+  user_command_port: EnfermedadesApp.Application.Users.Services.UserApplicationService,
+  user_query_port: EnfermedadesApp.Application.Users.Services.UserApplicationService,
+  user_auth_port: EnfermedadesApp.Application.Users.Services.UserApplicationService
 
 # Configuración de JWT con Guardian
 config :enfermedades_app, EnfermedadesApp.Infrastructure.Security.Guardian,

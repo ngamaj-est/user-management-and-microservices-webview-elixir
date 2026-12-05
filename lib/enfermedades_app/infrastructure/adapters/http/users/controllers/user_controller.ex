@@ -9,26 +9,13 @@ defmodule EnfermedadesApp.Infrastructure.Adapters.Http.Users.Controllers.UserCon
   use EnfermedadesAppWeb, :controller
   use OpenApiSpex.ControllerSpecs
 
-  alias EnfermedadesApp.Application.Users.Commands.{
-    ActivateUserCommand,
-    ChangeUserPasswordCommand,
-    CreateUserCommand,
-    DeactivateUserCommand,
-    DeleteUserCommand,
-    LoginUserCommand,
-    UpdateUserCommand
-  }
-
   alias EnfermedadesApp.Application.Users.DTOs.{
     AuthUserResponseDTO,
     UserListResponseDTO,
     UserResponseDTO
   }
 
-  alias EnfermedadesApp.Application.Users.Queries.{
-    GetUserByIdQuery,
-    ListUsersQuery
-  }
+  alias EnfermedadesApp.Application.Users.Services.UserApplicationService
 
   alias EnfermedadesApp.Infrastructure.Adapters.Http.Users.DTOs.{
     AuthHttpResponseDTO,
@@ -65,7 +52,7 @@ defmodule EnfermedadesApp.Infrastructure.Adapters.Http.Users.Controllers.UserCon
     result =
       params
       |> UserHttpMapper.to_list_query_dto()
-      |> ListUsersQuery.execute(deps(conn))
+      |> query_port(conn).list_users(deps(conn))
 
     respond(conn, result, :ok)
   end
@@ -82,7 +69,7 @@ defmodule EnfermedadesApp.Infrastructure.Adapters.Http.Users.Controllers.UserCon
   )
 
   def show(conn, %{"id" => id}) do
-    result = GetUserByIdQuery.execute(id, deps(conn))
+    result = query_port(conn).get_user_by_id(id, deps(conn))
     respond(conn, result, :ok)
   end
 
@@ -100,7 +87,7 @@ defmodule EnfermedadesApp.Infrastructure.Adapters.Http.Users.Controllers.UserCon
     result =
       params
       |> UserHttpMapper.to_create_dto()
-      |> CreateUserCommand.execute(deps(conn))
+      |> command_port(conn).create_user(deps(conn))
 
     respond(conn, result, :created)
   end
@@ -121,7 +108,7 @@ defmodule EnfermedadesApp.Infrastructure.Adapters.Http.Users.Controllers.UserCon
 
   def update(conn, %{"id" => id} = params) do
     dto = UserHttpMapper.to_update_dto(params)
-    result = UpdateUserCommand.execute(id, dto, deps(conn))
+    result = command_port(conn).update_user(id, dto, deps(conn))
     respond(conn, result, :ok)
   end
 
@@ -137,7 +124,7 @@ defmodule EnfermedadesApp.Infrastructure.Adapters.Http.Users.Controllers.UserCon
   )
 
   def delete(conn, %{"id" => id}) do
-    result = DeleteUserCommand.execute(id, deps(conn))
+    result = command_port(conn).delete_user(id, deps(conn))
     respond(conn, result, :no_content)
   end
 
@@ -153,7 +140,7 @@ defmodule EnfermedadesApp.Infrastructure.Adapters.Http.Users.Controllers.UserCon
   )
 
   def activate(conn, %{"id" => id}) do
-    result = ActivateUserCommand.execute(id, deps(conn))
+    result = command_port(conn).activate_user(id, deps(conn))
     respond(conn, result, :ok)
   end
 
@@ -169,7 +156,7 @@ defmodule EnfermedadesApp.Infrastructure.Adapters.Http.Users.Controllers.UserCon
   )
 
   def deactivate(conn, %{"id" => id}) do
-    result = DeactivateUserCommand.execute(id, deps(conn))
+    result = command_port(conn).deactivate_user(id, deps(conn))
     respond(conn, result, :ok)
   end
 
@@ -190,7 +177,7 @@ defmodule EnfermedadesApp.Infrastructure.Adapters.Http.Users.Controllers.UserCon
 
   def change_password(conn, %{"id" => id} = params) do
     dto = UserHttpMapper.to_change_password_dto(params)
-    result = ChangeUserPasswordCommand.execute(id, dto, deps(conn))
+    result = command_port(conn).change_password(id, dto, deps(conn))
     respond(conn, result, :ok)
   end
 
@@ -208,12 +195,25 @@ defmodule EnfermedadesApp.Infrastructure.Adapters.Http.Users.Controllers.UserCon
     result =
       params
       |> UserHttpMapper.to_login_dto()
-      |> LoginUserCommand.execute(deps(conn))
+      |> auth_port(conn).login(deps(conn))
 
     respond(conn, result, :ok)
   end
 
   defp deps(conn), do: Map.get(conn.assigns, :user_deps, [])
+
+  defp command_port(conn),
+    do: resolve_port(conn, :user_command_port, UserApplicationService)
+
+  defp query_port(conn),
+    do: resolve_port(conn, :user_query_port, UserApplicationService)
+
+  defp auth_port(conn),
+    do: resolve_port(conn, :user_auth_port, UserApplicationService)
+
+  defp resolve_port(conn, key, default) do
+    Map.get(conn.assigns, key) || Application.get_env(:enfermedades_app, key, default)
+  end
 
   defp respond(conn, {:ok, %UserResponseDTO{} = dto}, status) do
     conn
