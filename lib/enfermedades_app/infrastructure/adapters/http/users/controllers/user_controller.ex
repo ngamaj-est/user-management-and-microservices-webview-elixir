@@ -31,6 +31,7 @@ defmodule EnfermedadesApp.Infrastructure.Adapters.Http.Users.Controllers.UserCon
   alias EnfermedadesApp.Infrastructure.Adapters.Http.Users.Mappers.UserHttpMapper
 
   tags(["Users"])
+  security([%{"bearerAuth" => []}])
 
   operation(:index,
     summary: "List users",
@@ -75,6 +76,7 @@ defmodule EnfermedadesApp.Infrastructure.Adapters.Http.Users.Controllers.UserCon
 
   operation(:create,
     summary: "Create user",
+    security: [],
     request_body: {"User creation payload", "application/json", CreateUserRequestDTO},
     responses: [
       created: {"Created user", "application/json", UserHttpResponseDTO},
@@ -183,6 +185,7 @@ defmodule EnfermedadesApp.Infrastructure.Adapters.Http.Users.Controllers.UserCon
 
   operation(:login,
     summary: "Authenticate user",
+    security: [],
     request_body: {"User login credentials", "application/json", LoginUserRequestDTO},
     responses: [
       ok: {"Authentication token and user", "application/json", AuthHttpResponseDTO},
