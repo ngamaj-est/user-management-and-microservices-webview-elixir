@@ -5,8 +5,8 @@ defmodule EnfermedadesApp.Application.Users.Commands.UpdateUserCommand do
   """
 
   alias EnfermedadesApp.Application.Users.DTOs.{UpdateUserDTO, UserResponseDTO}
+  alias EnfermedadesApp.Application.Users.Mappers.{UserEventMapper, UserMapper}
   alias EnfermedadesApp.Application.Users.UserSupport
-  alias EnfermedadesApp.Domain.Users.Events.{UserPasswordChangedEvent, UserUpdatedEvent}
   alias EnfermedadesApp.Domain.Users.Exceptions.UserAlreadyExistsException
   alias EnfermedadesApp.Domain.Users.Models.User
 
@@ -19,7 +19,7 @@ defmodule EnfermedadesApp.Application.Users.Commands.UpdateUserCommand do
 
   def execute(user_id, %UpdateUserDTO{} = dto, opts) when is_list(opts) do
     user_repo = UserSupport.resolve_adapter!(opts, :user_repository, :user_repository_adapter)
-    domain_attrs = UpdateUserDTO.to_domain_attrs(dto)
+    domain_attrs = UserMapper.to_update_attrs(dto)
 
     with {:ok, existing} <- user_repo.get_by_id(user_id),
          {:ok, domain_attrs} <- validate_unique_email_change(user_repo, existing, domain_attrs),
@@ -27,12 +27,12 @@ defmodule EnfermedadesApp.Application.Users.Commands.UpdateUserCommand do
          {:ok, updated} <- User.update(existing, domain_attrs),
          {:ok, saved} <- user_repo.update(updated),
          :ok <- publish_events(existing, saved, password_changed?, opts) do
-      {:ok, UserResponseDTO.from_domain(saved)}
+      {:ok, UserMapper.to_response(saved)}
     end
   end
 
   def execute(user_id, params, opts) when is_map(params) and is_list(opts) do
-    execute(user_id, UpdateUserDTO.from_params(params), opts)
+    execute(user_id, UserMapper.to_update_dto(params), opts)
   end
 
   defp validate_unique_email_change(user_repo, existing, %{email: raw_email} = attrs) do
@@ -68,9 +68,12 @@ defmodule EnfermedadesApp.Application.Users.Commands.UpdateUserCommand do
 
   defp publish_events(existing, saved, password_changed?, opts) do
     with :ok <-
-           UserSupport.publish_event(UserUpdatedEvent.new(saved, previous_user: existing), opts) do
+           UserSupport.publish_event(
+             UserEventMapper.to_updated_event(saved, previous_user: existing),
+             opts
+           ) do
       if password_changed? do
-        UserSupport.publish_event(UserPasswordChangedEvent.new(saved), opts)
+        UserSupport.publish_event(UserEventMapper.to_password_changed_event(saved), opts)
       else
         :ok
       end

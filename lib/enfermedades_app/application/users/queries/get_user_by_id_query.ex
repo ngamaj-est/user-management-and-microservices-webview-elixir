@@ -4,6 +4,7 @@ defmodule EnfermedadesApp.Application.Users.Queries.GetUserByIdQuery do
   """
 
   alias EnfermedadesApp.Application.Users.DTOs.UserResponseDTO
+  alias EnfermedadesApp.Application.Users.Mappers.UserMapper
   alias EnfermedadesApp.Application.Users.UserSupport
 
   @doc """
@@ -15,7 +16,7 @@ defmodule EnfermedadesApp.Application.Users.Queries.GetUserByIdQuery do
     user_repo = UserSupport.resolve_adapter!(opts, :user_repository, :user_repository_adapter)
 
     with {:ok, user} <- user_repo.get_by_id(user_id) do
-      {:ok, UserResponseDTO.from_domain(user)}
+      {:ok, UserMapper.to_response(user)}
     end
   end
 end
