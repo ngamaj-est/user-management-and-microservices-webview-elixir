@@ -12,12 +12,28 @@ if config_env() in [:dev, :test] and File.exists?(".env") do
   end)
 end
 
+parse_env_int = fn env_var, default ->
+  case System.get_env(env_var) do
+    nil ->
+      default
+
+    raw ->
+      case Integer.parse(String.trim(raw)) do
+        {int, ""} when int > 0 ->
+          int
+
+        _ ->
+          IO.warn("Invalid #{env_var}=#{inspect(raw)}; falling back to #{default}")
+          default
+      end
+  end
+end
+
 if System.get_env("PHX_SERVER") do
   config :enfermedades_app, EnfermedadesAppWeb.Endpoint, server: true
 end
 
-config :enfermedades_app, EnfermedadesAppWeb.Endpoint,
-  http: [port: String.to_integer(System.get_env("PORT", "4000"))]
+config :enfermedades_app, EnfermedadesAppWeb.Endpoint, http: [port: parse_env_int.("PORT", 4000)]
 
 # 2. Configuración de Guardian (JWT) para todos los entornos
 guardian_secret =
@@ -72,7 +88,7 @@ if config_env() == :prod do
     ssl: database_ssl,
     ssl_opts: [verify: :verify_none],
     url: database_url,
-    pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
+    pool_size: parse_env_int.("POOL_SIZE", 10),
     socket_options: maybe_ipv6
 
   secret_key_base =
@@ -82,7 +98,10 @@ if config_env() == :prod do
       You can generate one by calling: mix phx.gen.secret
       """
 
-  host = System.get_env("PHX_HOST") || "example.com"
+  host =
+    System.get_env("PHX_HOST") ||
+      System.get_env("RENDER_EXTERNAL_HOSTNAME") ||
+      "example.com"
 
   config :enfermedades_app, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
