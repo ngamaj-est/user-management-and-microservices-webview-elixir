@@ -143,7 +143,8 @@ defmodule EnfermedadesAppWeb.Live.LoginSessionLiveTest do
 
     {:ok, login_view, _} = live(build_conn(), "/login")
     assert has_element?(login_view, "#login-form")
-    assert has_element?(login_view, "#nav-login-link")
+    assert has_element?(login_view, "#login-submit-btn", "Login")
+    refute has_element?(login_view, "#main-nav")
 
     login_view
     |> form("#login-form", login: %{"email" => "admin@crud.com", "password" => "Bad"})
@@ -166,6 +167,8 @@ defmodule EnfermedadesAppWeb.Live.LoginSessionLiveTest do
 
     {:ok, dash_view, _} = live(authed_conn, "/")
     assert has_element?(dash_view, "#main-nav")
+    refute has_element?(dash_view, "#nav-swagger-link")
+    refute has_element?(dash_view, "#dashboard-card-api")
     assert has_element?(dash_view, "#nav-user-badge")
     assert has_element?(dash_view, "#dashboard-shell")
 

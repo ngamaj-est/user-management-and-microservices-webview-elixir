@@ -14,14 +14,14 @@ defmodule EnfermedadesAppWeb.Enfermedades.TableComponents do
 
   def enfermedades_table(assigns) do
     ~H"""
-    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div class="overflow-hidden rounded-2xl border border-[#235789]/20 bg-[#fdfffc] shadow-sm dark:border-[#549F93]/30 dark:bg-[#63264A]/35">
       <%= if @enfermedades_empty? do %>
         <div id="enfermedades-empty-state" class="px-6 py-12 text-center">
-          <.icon name="hero-clipboard-document-list" class="mx-auto size-10 text-slate-400" />
-          <h3 class="mt-3 text-sm font-semibold text-slate-900 dark:text-white">
+          <.icon name="hero-clipboard-document-list" class="mx-auto size-10 text-[#549F93]" />
+          <h3 class="mt-3 text-sm font-semibold text-[#3D0B37] dark:text-[#fdfffc]">
             No se encontraron enfermedades
           </h3>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p class="mt-1 text-xs text-[#63264A] dark:text-[#fdfffc]/75">
             Ajusta los filtros de búsqueda o registra una nueva enfermedad.
           </p>
         </div>
@@ -29,17 +29,17 @@ defmodule EnfermedadesAppWeb.Enfermedades.TableComponents do
         <div class="overflow-x-auto">
           <table
             id="enfermedades-table"
-            class="min-w-full divide-y divide-slate-200 dark:divide-slate-800"
+            class="min-w-full divide-y divide-[#235789]/15 dark:divide-[#549F93]/25"
           >
-            <thead class="bg-slate-50 dark:bg-slate-800/60">
+            <thead class="bg-[#549F93]/10 dark:bg-[#3D0B37]/70">
               <tr>
                 <th
                   :for={label <- ["ID", "Enfermedad", "Gravedad", "Indicadores"]}
-                  class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                  class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[#235789] dark:text-[#549F93]"
                 >
                   {label}
                 </th>
-                <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-[#235789] dark:text-[#549F93]">
                   Acciones
                 </th>
               </tr>
@@ -47,21 +47,21 @@ defmodule EnfermedadesAppWeb.Enfermedades.TableComponents do
             <tbody
               id="enfermedades-table-body"
               phx-update="stream"
-              class="divide-y divide-slate-200 dark:divide-slate-800"
+              class="divide-y divide-[#235789]/10 dark:divide-[#549F93]/20"
             >
               <tr
                 :for={{dom_id, item} <- @streams_enfermedades}
                 id={dom_id}
-                class="transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                class="transition-colors hover:bg-[#549F93]/8 dark:hover:bg-[#63264A]/50"
               >
-                <td class="whitespace-nowrap px-4 py-3 text-xs font-mono text-slate-500 dark:text-slate-400">
+                <td class="whitespace-nowrap px-4 py-3 text-xs font-mono text-[#63264A] dark:text-[#549F93]">
                   #{item.id}
                 </td>
                 <td class="px-4 py-3">
-                  <div class="text-sm font-semibold text-slate-900 dark:text-white">
+                  <div class="text-sm font-semibold text-[#3D0B37] dark:text-[#fdfffc]">
                     {item.nombre}
                   </div>
-                  <div class="text-xs italic text-slate-500 dark:text-slate-400">
+                  <div class="text-xs italic text-[#63264A] dark:text-[#fdfffc]/75">
                     {item.nombre_cientifico}
                   </div>
                 </td>
@@ -99,7 +99,7 @@ defmodule EnfermedadesAppWeb.Enfermedades.TableComponents do
       <.link
         id={"show-enfermedad-#{@item.id}"}
         patch={~p"/enfermedades/#{@item.id}"}
-        class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+        class="rounded-lg border border-[#235789]/25 px-2.5 py-1 text-xs font-medium text-[#235789] hover:bg-[#549F93]/10 dark:border-[#549F93]/35 dark:text-[#fdfffc] dark:hover:bg-[#549F93]/25"
       >
         Ver
       </.link>
@@ -107,7 +107,7 @@ defmodule EnfermedadesAppWeb.Enfermedades.TableComponents do
         :if={@admin?}
         id={"edit-enfermedad-#{@item.id}"}
         patch={~p"/enfermedades/#{@item.id}/edit"}
-        class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+        class="rounded-lg border border-[#235789]/25 px-2.5 py-1 text-xs font-medium text-[#235789] hover:bg-[#549F93]/10 dark:border-[#549F93]/35 dark:text-[#fdfffc] dark:hover:bg-[#549F93]/25"
       >
         Editar
       </.link>
@@ -118,7 +118,7 @@ defmodule EnfermedadesAppWeb.Enfermedades.TableComponents do
         phx-click="delete"
         phx-value-id={@item.id}
         data-confirm="¿Eliminar permanentemente esta enfermedad?"
-        class="cursor-pointer rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300"
+        class="cursor-pointer rounded-lg border border-[#63264A]/35 bg-[#63264A]/10 px-2.5 py-1 text-xs font-medium text-[#63264A] hover:bg-[#63264A]/20 dark:border-[#63264A] dark:bg-[#3D0B37]/80 dark:text-[#fdfffc] dark:hover:bg-[#63264A]"
       >
         Eliminar
       </button>
@@ -130,7 +130,7 @@ defmodule EnfermedadesAppWeb.Enfermedades.TableComponents do
     ~H"""
     <div
       id="enfermedades-pagination"
-      class="flex items-center justify-between border-t border-slate-200 bg-slate-50/70 px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400"
+      class="flex items-center justify-between border-t border-[#235789]/15 bg-[#549F93]/10 px-4 py-3 text-xs text-[#3D0B37] dark:border-[#549F93]/25 dark:bg-[#3D0B37]/60 dark:text-[#fdfffc]/80"
     >
       <span id="enfermedades-pagination-info">
         Página {@page} de {max(@total_pages, 1)} ({@total_count} registros)
@@ -142,7 +142,7 @@ defmodule EnfermedadesAppWeb.Enfermedades.TableComponents do
           phx-click="paginate"
           phx-value-page={max(@page - 1, 1)}
           disabled={@page <= 1}
-          class="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1 font-medium text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          class="cursor-pointer rounded-lg border border-[#235789]/25 bg-[#fdfffc] px-3 py-1 font-medium text-[#235789] hover:bg-[#549F93]/15 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#549F93]/35 dark:bg-[#63264A] dark:text-[#fdfffc]"
         >
           Anterior
         </button>
@@ -152,7 +152,7 @@ defmodule EnfermedadesAppWeb.Enfermedades.TableComponents do
           phx-click="paginate"
           phx-value-page={@page + 1}
           disabled={@page >= @total_pages}
-          class="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1 font-medium text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          class="cursor-pointer rounded-lg border border-[#235789]/25 bg-[#fdfffc] px-3 py-1 font-medium text-[#235789] hover:bg-[#549F93]/15 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#549F93]/35 dark:bg-[#63264A] dark:text-[#fdfffc]"
         >
           Siguiente
         </button>
@@ -170,22 +170,23 @@ defmodule EnfermedadesAppWeb.Enfermedades.TableComponents do
   end
 
   defp tone_classes(:amber),
-    do: "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+    do: "bg-[#63264A]/15 text-[#63264A] dark:bg-[#63264A] dark:text-[#fdfffc]"
 
   defp tone_classes(:teal),
-    do: "bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300"
+    do: "bg-[#549F93]/20 text-[#235789] dark:bg-[#549F93]/30 dark:text-[#fdfffc]"
 
-  defp tone_classes(:sky), do: "bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300"
+  defp tone_classes(:sky),
+    do: "bg-[#235789]/15 text-[#235789] dark:bg-[#235789]/60 dark:text-[#fdfffc]"
 
   defp severity_badge(:critica),
-    do: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+    do: "bg-[#3D0B37] text-[#fdfffc] dark:bg-[#63264A] dark:text-[#fdfffc]"
 
   defp severity_badge(:grave),
-    do: "bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300"
+    do: "bg-[#63264A]/15 text-[#63264A] dark:bg-[#63264A]/70 dark:text-[#fdfffc]"
 
   defp severity_badge(:moderada),
-    do: "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+    do: "bg-[#235789]/15 text-[#235789] dark:bg-[#235789]/60 dark:text-[#fdfffc]"
 
   defp severity_badge(_),
-    do: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+    do: "bg-[#549F93]/20 text-[#235789] dark:bg-[#549F93]/30 dark:text-[#fdfffc]"
 end

@@ -21,7 +21,7 @@ defmodule EnfermedadesAppWeb.Users.FormComponents do
     ~H"""
     <div
       id="user-form-panel"
-      class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+      class="rounded-2xl border border-[#235789]/20 bg-[#fdfffc] p-6 shadow-sm dark:border-[#549F93]/30 dark:bg-[#63264A]/35"
     >
       <.panel_header
         close_id="close-user-form-link"
@@ -89,7 +89,7 @@ defmodule EnfermedadesAppWeb.Users.FormComponents do
     ~H"""
     <div
       id="user-password-panel"
-      class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+      class="rounded-2xl border border-[#235789]/20 bg-[#fdfffc] p-6 shadow-sm dark:border-[#549F93]/30 dark:bg-[#63264A]/35"
     >
       <.panel_header
         close_id="close-password-form-link"
@@ -127,11 +127,11 @@ defmodule EnfermedadesAppWeb.Users.FormComponents do
   defp panel_header(assigns) do
     ~H"""
     <div class="mb-4 flex items-center justify-between">
-      <h2 class="text-lg font-bold text-slate-900 dark:text-white">{@title}</h2>
+      <h2 class="text-lg font-bold text-[#3D0B37] dark:text-[#fdfffc]">{@title}</h2>
       <.link
         id={@close_id}
         patch={~p"/users"}
-        class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+        class="rounded-lg p-1.5 text-[#63264A] hover:bg-[#549F93]/15 hover:text-[#235789] dark:text-[#fdfffc]/80 dark:hover:bg-[#3D0B37]"
       >
         <.icon name="hero-x-mark" class="size-5" />
       </.link>
@@ -144,14 +144,14 @@ defmodule EnfermedadesAppWeb.Users.FormComponents do
     <div class="sm:col-span-2 flex items-center justify-end gap-3 pt-2">
       <.link
         patch={~p"/users"}
-        class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+        class="rounded-xl border border-[#235789]/25 px-4 py-2 text-sm font-semibold text-[#3D0B37] hover:bg-[#549F93]/10 dark:border-[#549F93]/35 dark:text-[#fdfffc] dark:hover:bg-[#3D0B37]"
       >
         Cancelar
       </.link>
       <button
         id={@submit_id}
         type="submit"
-        class="cursor-pointer rounded-xl bg-teal-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-teal-500"
+        class="cursor-pointer rounded-xl bg-[#235789] px-4 py-2 text-sm font-semibold text-[#fdfffc] shadow-sm hover:bg-[#549F93]"
       >
         {@submit_label}
       </button>
@@ -164,7 +164,7 @@ defmodule EnfermedadesAppWeb.Users.FormComponents do
     <div
       id={@id}
       role="alert"
-      class="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-200"
+      class="mb-4 rounded-xl border border-[#63264A]/35 bg-[#63264A]/10 px-4 py-3 text-sm text-[#3D0B37] dark:border-[#63264A] dark:bg-[#63264A]/60 dark:text-[#fdfffc]"
     >
       {@message}
     </div>

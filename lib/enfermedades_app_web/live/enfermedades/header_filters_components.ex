@@ -13,12 +13,12 @@ defmodule EnfermedadesAppWeb.Enfermedades.HeaderFiltersComponents do
 
   def page_header(assigns) do
     ~H"""
-    <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-slate-900">
+    <div class="flex flex-col gap-4 rounded-2xl border border-[#235789]/20 bg-[#fdfffc] p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between dark:border-[#549F93]/30 dark:bg-[#63264A]/35">
       <div>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 class="text-2xl font-bold tracking-tight text-[#3D0B37] dark:text-[#fdfffc]">
           Catálogo de Enfermedades
         </h1>
-        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        <p class="mt-1 text-sm text-[#63264A] dark:text-[#fdfffc]/80">
           CRUDL clínico con filtros por gravedad, contagio, POS, incapacidad y búsqueda.
         </p>
       </div>
@@ -26,7 +26,7 @@ defmodule EnfermedadesAppWeb.Enfermedades.HeaderFiltersComponents do
       <div class="flex flex-wrap items-center gap-3">
         <span
           id="enfermedades-total-badge"
-          class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+          class="inline-flex items-center gap-1.5 rounded-full bg-[#549F93]/15 px-3 py-1 text-xs font-semibold text-[#235789] dark:bg-[#549F93]/25 dark:text-[#fdfffc]"
         >
           Total: {@total_count}
         </span>
@@ -35,7 +35,7 @@ defmodule EnfermedadesAppWeb.Enfermedades.HeaderFiltersComponents do
           :if={@admin?}
           id="new-enfermedad-button"
           patch={~p"/enfermedades/new"}
-          class="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teal-500"
+          class="inline-flex items-center gap-2 rounded-xl bg-[#235789] px-4 py-2 text-sm font-semibold text-[#fdfffc] shadow-sm transition-colors hover:bg-[#549F93]"
         >
           <.icon name="hero-plus-circle" class="size-4" /> Nueva enfermedad
         </.link>
@@ -55,7 +55,7 @@ defmodule EnfermedadesAppWeb.Enfermedades.HeaderFiltersComponents do
 
     ~H"""
     <div class="grid gap-4 lg:grid-cols-3">
-      <div class="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div class="lg:col-span-2 rounded-2xl border border-[#235789]/20 bg-[#fdfffc] p-4 shadow-sm dark:border-[#549F93]/30 dark:bg-[#63264A]/35">
         <.form
           for={@filter_form}
           id="enfermedades-filter-form"
@@ -100,14 +100,14 @@ defmodule EnfermedadesAppWeb.Enfermedades.HeaderFiltersComponents do
             id="enfermedades-reset-filters-btn"
             type="button"
             phx-click="reset_filters"
-            class="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+            class="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[#235789] hover:text-[#549F93] dark:text-[#549F93] dark:hover:text-[#fdfffc]"
           >
             <.icon name="hero-arrow-path" class="size-3.5" /> Limpiar filtros
           </button>
         </div>
       </div>
 
-      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div class="rounded-2xl border border-[#235789]/20 bg-[#fdfffc] p-4 shadow-sm dark:border-[#549F93]/30 dark:bg-[#63264A]/35">
         <.form
           for={@lookup_form}
           id="enfermedad-lookup-nombre-form"
@@ -125,7 +125,7 @@ defmodule EnfermedadesAppWeb.Enfermedades.HeaderFiltersComponents do
           <button
             id="enfermedad-lookup-nombre-btn"
             type="submit"
-            class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#235789]/25 bg-[#549F93]/10 px-3 py-2 text-xs font-semibold text-[#235789] transition-colors hover:bg-[#549F93]/20 dark:border-[#549F93]/35 dark:bg-[#3D0B37]/60 dark:text-[#fdfffc] dark:hover:bg-[#549F93]/30"
           >
             <.icon name="hero-magnifying-glass" class="size-4" /> Consultar por nombre
           </button>
