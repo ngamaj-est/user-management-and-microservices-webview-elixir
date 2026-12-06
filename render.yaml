@@ -1,0 +1,35 @@
+databases:
+  - name: enfermedades-db
+    databaseName: enfermedades_app_prod
+    user: enfermedades_app
+    plan: free
+
+services:
+  - type: web
+    name: enfermedades-app
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerCommand: /app/bin/start_with_migrate
+    plan: free
+    autoDeploy: false
+    healthCheckPath: /api/openapi
+    envVars:
+      - key: PORT
+        value: "4000"
+      - key: PHX_SERVER
+        value: "true"
+      - key: DATABASE_SSL
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: enfermedades-db
+          property: connectionString
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: GUARDIAN_SECRET_KEY
+        generateValue: true
+      - key: PHX_HOST
+        fromService:
+          type: web
+          name: enfermedades-app
+          property: host
