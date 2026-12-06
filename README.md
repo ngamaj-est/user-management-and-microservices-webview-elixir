@@ -105,6 +105,18 @@ To run migrations or seeds manually inside the container:
 /app/bin/enfermedades_app eval "EnfermedadesApp.Release.seed()"
 ```
 
+## CI/CD & Render Deployment
+
+- **Blueprint**: [`render.yaml`](render.yaml) provisions the managed PostgreSQL database (`enfermedades-db`) and Docker web service (`enfermedades-app`) with health checks on `/api/openapi`.
+- **Container startup**: [`rel/overlays/bin/start_with_migrate`](rel/overlays/bin/start_with_migrate) (`/app/bin/start_with_migrate`) runs pending Ecto migrations and seeds before booting the Phoenix server.
+- **Pipeline**: [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) runs `mix compile --warnings-as-errors`, `mix format --check-formatted`, and `mix test` against PostgreSQL 16, verifies the Docker build, and triggers Render deploys on pushes to `main`.
+
+### Render Setup
+
+1. Create a **Blueprint** in Render pointing to this repository (`render.yaml`).
+2. Once the `enfermedades-app` service exists, copy its **Deploy Hook** URL (**Settings → Deploy Hook**).
+3. Add that URL as the `RENDER_DEPLOY_HOOK_URL` secret in your GitHub repository (**Settings → Secrets and variables → Actions**).
+
 ## Quality & Tests
 
 ```bash
