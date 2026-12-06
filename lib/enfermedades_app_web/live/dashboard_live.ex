@@ -55,6 +55,7 @@ defmodule EnfermedadesAppWeb.DashboardLive do
             </.link>
 
             <.link
+              :if={@current_scope.admin?}
               id="dashboard-go-users"
               navigate={~p"/users"}
               class="inline-flex items-center gap-2 rounded-xl border border-[#235789]/25 bg-[#fdfffc] px-4 py-2 text-sm font-semibold text-[#3D0B37] transition-colors hover:bg-[#549F93]/10 dark:border-[#549F93]/35 dark:bg-[#3D0B37]/60 dark:text-[#fdfffc] dark:hover:bg-[#63264A]"
@@ -92,7 +93,10 @@ defmodule EnfermedadesAppWeb.DashboardLive do
               </p>
             </div>
           <% true -> %>
-            <div class="grid gap-6 md:grid-cols-2">
+            <div class={[
+              "grid gap-6",
+              if(@current_scope.admin?, do: "md:grid-cols-2", else: "md:grid-cols-1")
+            ]}>
               <div
                 id="dashboard-card-enfermedades"
                 class="rounded-2xl border border-[#235789]/20 bg-[#fdfffc] p-6 shadow-sm transition-shadow hover:shadow-md dark:border-[#549F93]/30 dark:bg-[#63264A]/35"
@@ -115,6 +119,7 @@ defmodule EnfermedadesAppWeb.DashboardLive do
               </div>
 
               <div
+                :if={@current_scope.admin?}
                 id="dashboard-card-users"
                 class="rounded-2xl border border-[#235789]/20 bg-[#fdfffc] p-6 shadow-sm transition-shadow hover:shadow-md dark:border-[#549F93]/30 dark:bg-[#63264A]/35"
               >

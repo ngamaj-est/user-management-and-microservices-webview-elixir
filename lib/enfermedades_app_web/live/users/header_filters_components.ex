@@ -9,6 +9,7 @@ defmodule EnfermedadesAppWeb.Users.HeaderFiltersComponents do
   @status_options [Active: "active", Inactive: "inactive"]
 
   attr :total_count, :integer, required: true
+  attr :admin?, :boolean, required: true
 
   def page_header(assigns) do
     ~H"""
@@ -31,6 +32,7 @@ defmodule EnfermedadesAppWeb.Users.HeaderFiltersComponents do
         </span>
 
         <.link
+          :if={@admin?}
           id="new-user-button"
           patch={~p"/users/new"}
           class="inline-flex items-center gap-2 rounded-xl bg-[#235789] px-4 py-2 text-sm font-semibold text-[#fdfffc] shadow-sm transition-colors hover:bg-[#549F93]"

@@ -47,6 +47,10 @@ defmodule EnfermedadesAppWeb.Router do
       live "/enfermedades/new", EnfermedadesLive, :new
       live "/enfermedades/:id", EnfermedadesLive, :show
       live "/enfermedades/:id/edit", EnfermedadesLive, :edit
+    end
+
+    live_session :admin_only,
+      on_mount: [{EnfermedadesAppWeb.Live.AuthHook, :require_admin_user}] do
       live "/users", UsersLive, :index
       live "/users/new", UsersLive, :new
       live "/users/:id", UsersLive, :show

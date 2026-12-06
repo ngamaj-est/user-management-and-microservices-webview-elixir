@@ -106,21 +106,21 @@ defmodule EnfermedadesAppWeb.Users.TableComponents do
       >
         Ver
       </.link>
-      <.link
-        id={"edit-user-#{@user.id}"}
-        patch={~p"/users/#{@user.id}/edit"}
-        class="rounded-lg border border-[#235789]/25 px-2.5 py-1 text-xs font-medium text-[#235789] hover:bg-[#549F93]/10 dark:border-[#549F93]/35 dark:text-[#fdfffc] dark:hover:bg-[#549F93]/25"
-      >
-        Editar
-      </.link>
-      <.link
-        id={"password-user-#{@user.id}"}
-        patch={~p"/users/#{@user.id}/password"}
-        class="rounded-lg border border-[#235789]/25 px-2.5 py-1 text-xs font-medium text-[#235789] hover:bg-[#549F93]/10 dark:border-[#549F93]/35 dark:text-[#fdfffc] dark:hover:bg-[#549F93]/25"
-      >
-        Clave
-      </.link>
       <%= if @admin? do %>
+        <.link
+          id={"edit-user-#{@user.id}"}
+          patch={~p"/users/#{@user.id}/edit"}
+          class="rounded-lg border border-[#235789]/25 px-2.5 py-1 text-xs font-medium text-[#235789] hover:bg-[#549F93]/10 dark:border-[#549F93]/35 dark:text-[#fdfffc] dark:hover:bg-[#549F93]/25"
+        >
+          Editar
+        </.link>
+        <.link
+          id={"password-user-#{@user.id}"}
+          patch={~p"/users/#{@user.id}/password"}
+          class="rounded-lg border border-[#235789]/25 px-2.5 py-1 text-xs font-medium text-[#235789] hover:bg-[#549F93]/10 dark:border-[#549F93]/35 dark:text-[#fdfffc] dark:hover:bg-[#549F93]/25"
+        >
+          Clave
+        </.link>
         <button
           id={
             if(@user.status == :active,

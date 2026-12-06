@@ -119,21 +119,54 @@ defmodule EnfermedadesAppWeb.Live.UsersLiveRbacTest do
         status: :active
       })
 
-    {:ok, _} = InMemoryUserRepo.create(a)
+    {:ok, saved_admin} = InMemoryUserRepo.create(a)
     {:ok, saved_student} = InMemoryUserRepo.create(s)
-    {:ok, token, _} = Guardian.encode_and_sign(saved_student)
-    {:ok, student_conn: Plug.Test.init_test_session(build_conn(), %{"auth_token" => token})}
+    {:ok, admin_token, _} = Guardian.encode_and_sign(saved_admin)
+    {:ok, student_token, _} = Guardian.encode_and_sign(saved_student)
+
+    {:ok,
+     admin_conn: Plug.Test.init_test_session(build_conn(), %{"auth_token" => admin_token}),
+     student_conn: Plug.Test.init_test_session(build_conn(), %{"auth_token" => student_token})}
   end
 
-  test "hides admin lifecycle actions and rejects forged admin events for non-admin users", %{
-    student_conn: conn
+  test "restricts /users module routes, navigation links, and mutations to admin users", %{
+    admin_conn: admin_conn,
+    student_conn: student_conn
   } do
-    {:ok, view, _} = live(conn, "/users")
-    assert has_element?(view, "#users-1")
-    refute has_element?(view, "#delete-user-1")
-    refute has_element?(view, "#deactivate-user-1")
+    {:ok, admin_dash, _} = live(admin_conn, "/")
+    assert has_element?(admin_dash, "#nav-users-link")
+    assert has_element?(admin_dash, "#dashboard-go-users")
+    assert has_element?(admin_dash, "#dashboard-card-users")
 
-    render_click(view, "delete", %{"id" => "1"})
-    assert has_element?(view, "#users-1")
+    {:ok, student_dash, _} = live(student_conn, "/")
+    refute has_element?(student_dash, "#nav-users-link")
+    refute has_element?(student_dash, "#dashboard-go-users")
+    refute has_element?(student_dash, "#dashboard-card-users")
+
+    for path <- ["/users", "/users/new", "/users/1", "/users/1/edit", "/users/1/password"] do
+      assert {:error, {:redirect, %{to: "/", flash: %{"error" => _}}}} = live(student_conn, path)
+    end
+
+    non_admin_socket = %Phoenix.LiveView.Socket{
+      endpoint: @endpoint,
+      assigns: %{__changed__: %{}, flash: %{}, current_scope: %{admin?: false}}
+    }
+
+    for action <- [:new, :edit] do
+      res =
+        EnfermedadesAppWeb.UsersLiveActions.save_user(non_admin_socket, action, %{
+          "name" => "Blocked"
+        })
+
+      assert res.assigns.form_error == "Solo un administrador puede realizar esta acción."
+    end
+
+    pwd_res =
+      EnfermedadesAppWeb.UsersLiveActions.save_password(non_admin_socket, %{
+        "current_password" => "a",
+        "new_password" => "b"
+      })
+
+    assert pwd_res.assigns.form_error == "Solo un administrador puede realizar esta acción."
   end
 end
