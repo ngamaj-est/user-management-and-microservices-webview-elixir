@@ -15,13 +15,18 @@ defmodule EnfermedadesAppWeb.Layouts do
   attr :flash, :map, required: true, doc: "the map of flash messages"
   attr :current_scope, :map, default: nil, doc: "the authenticated scope map"
   attr :active_nav, :atom, default: nil, doc: "active navigation key"
+  attr :show_header, :boolean, default: true, doc: "whether to render the top navigation bar"
 
   slot :inner_block, required: true
 
   def app(assigns) do
     ~H"""
-    <div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
-      <NavComponents.main_header current_scope={@current_scope} active_nav={@active_nav} />
+    <div class="min-h-screen bg-[#fdfffc] text-[#3D0B37] dark:bg-[#3D0B37] dark:text-[#fdfffc] transition-colors">
+      <NavComponents.main_header
+        :if={@show_header}
+        current_scope={@current_scope}
+        active_nav={@active_nav}
+      />
 
       <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         {render_slot(@inner_block)}

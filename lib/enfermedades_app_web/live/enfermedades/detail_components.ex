@@ -11,48 +11,48 @@ defmodule EnfermedadesAppWeb.Enfermedades.DetailComponents do
     ~H"""
     <div
       id="enfermedad-detail-panel"
-      class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+      class="rounded-2xl border border-[#235789]/20 bg-[#fdfffc] p-6 shadow-sm dark:border-[#549F93]/30 dark:bg-[#63264A]/35"
     >
       <div class="mb-4 flex items-center justify-between">
         <div>
-          <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+          <h2 class="text-lg font-bold text-[#3D0B37] dark:text-[#fdfffc]">
             {@enfermedad.nombre} (#{@enfermedad.id})
           </h2>
-          <p class="text-xs italic text-slate-500 dark:text-slate-400">
+          <p class="text-xs italic text-[#63264A] dark:text-[#fdfffc]/75">
             {@enfermedad.nombre_cientifico}
           </p>
         </div>
         <.link
           id="close-enfermedad-detail-link"
           patch={~p"/enfermedades"}
-          class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+          class="rounded-lg p-1.5 text-[#63264A] hover:bg-[#549F93]/15 hover:text-[#235789] dark:text-[#fdfffc]/80 dark:hover:bg-[#3D0B37]"
         >
           <.icon name="hero-x-mark" class="size-5" />
         </.link>
       </div>
 
       <dl class="grid gap-4 sm:grid-cols-2 text-sm">
-        <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
-          <dt class="text-xs font-medium text-slate-500 dark:text-slate-400">Gravedad</dt>
-          <dd class="mt-1 font-semibold text-slate-900 dark:text-white">
+        <div class="rounded-xl bg-[#549F93]/10 p-3 dark:bg-[#3D0B37]/60">
+          <dt class="text-xs font-medium text-[#235789] dark:text-[#549F93]">Gravedad</dt>
+          <dd class="mt-1 font-semibold text-[#3D0B37] dark:text-[#fdfffc]">
             {@enfermedad.nivel_gravedad_label || Atom.to_string(@enfermedad.nivel_gravedad)}
           </dd>
         </div>
-        <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
-          <dt class="text-xs font-medium text-slate-500 dark:text-slate-400">Indicadores</dt>
-          <dd class="mt-1 font-semibold text-slate-900 dark:text-white">
+        <div class="rounded-xl bg-[#549F93]/10 p-3 dark:bg-[#3D0B37]/60">
+          <dt class="text-xs font-medium text-[#235789] dark:text-[#549F93]">Indicadores</dt>
+          <dd class="mt-1 font-semibold text-[#3D0B37] dark:text-[#fdfffc]">
             Contagiosa: {yes_no(@enfermedad.es_contagiosa)} · POS: {yes_no(
               @enfermedad.es_cubierta_por_pos
             )} · Incapacidad: {yes_no(@enfermedad.requiere_incapacidad)}
           </dd>
         </div>
-        <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
-          <dt class="text-xs font-medium text-slate-500 dark:text-slate-400">Síntomas</dt>
-          <dd class="mt-1 text-slate-800 dark:text-slate-200">{@enfermedad.sintomas}</dd>
+        <div class="rounded-xl bg-[#549F93]/10 p-3 dark:bg-[#3D0B37]/60">
+          <dt class="text-xs font-medium text-[#235789] dark:text-[#549F93]">Síntomas</dt>
+          <dd class="mt-1 text-[#3D0B37] dark:text-[#fdfffc]">{@enfermedad.sintomas}</dd>
         </div>
-        <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
-          <dt class="text-xs font-medium text-slate-500 dark:text-slate-400">Medicamentos</dt>
-          <dd class="mt-1 text-slate-800 dark:text-slate-200">{@enfermedad.medicamentos}</dd>
+        <div class="rounded-xl bg-[#549F93]/10 p-3 dark:bg-[#3D0B37]/60">
+          <dt class="text-xs font-medium text-[#235789] dark:text-[#549F93]">Medicamentos</dt>
+          <dd class="mt-1 text-[#3D0B37] dark:text-[#fdfffc]">{@enfermedad.medicamentos}</dd>
         </div>
       </dl>
     </div>
