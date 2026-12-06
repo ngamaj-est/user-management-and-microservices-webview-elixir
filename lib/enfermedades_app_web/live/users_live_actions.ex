@@ -13,39 +13,39 @@ defmodule EnfermedadesAppWeb.UsersLiveActions do
   alias EnfermedadesAppWeb.UsersLiveHelper
 
   def save_user(socket, :new, params) do
-    case command_port().create_user(params) do
-      {:ok, %UserResponseDTO{} = created} ->
-        socket
-        |> UsersLiveHelper.load_users()
-        |> put_flash(:info, "Usuario #{created.name} creado correctamente.")
-        |> push_patch(to: ~p"/users")
-
-      {:error, err} ->
-        user_form_error(socket, params, err)
+    with :ok <- ensure_admin(socket),
+         {:ok, %UserResponseDTO{} = created} <- command_port().create_user(params) do
+      socket
+      |> UsersLiveHelper.load_users()
+      |> put_flash(:info, "Usuario #{created.name} creado correctamente.")
+      |> push_patch(to: ~p"/users")
+    else
+      {:error, err} -> user_form_error(socket, params, err)
     end
   end
 
   def save_user(socket, :edit, params) do
-    case command_port().update_user(socket.assigns.selected_user.id, params) do
-      {:ok, %UserResponseDTO{} = updated} ->
-        socket
-        |> stream_insert(:users, updated)
-        |> put_flash(:info, "Usuario #{updated.name} actualizado correctamente.")
-        |> push_patch(to: ~p"/users")
-
-      {:error, err} ->
-        user_form_error(socket, params, err)
+    with :ok <- ensure_admin(socket),
+         {:ok, %UserResponseDTO{} = updated} <-
+           command_port().update_user(socket.assigns.selected_user.id, params) do
+      socket
+      |> stream_insert(:users, updated)
+      |> put_flash(:info, "Usuario #{updated.name} actualizado correctamente.")
+      |> push_patch(to: ~p"/users")
+    else
+      {:error, err} -> user_form_error(socket, params, err)
     end
   end
 
   def save_password(socket, params) do
-    case command_port().change_password(socket.assigns.selected_user.id, params) do
-      {:ok, %UserResponseDTO{} = updated} ->
-        socket
-        |> stream_insert(:users, updated)
-        |> put_flash(:info, "Contraseña actualizada para #{updated.name}.")
-        |> push_patch(to: ~p"/users")
-
+    with :ok <- ensure_admin(socket),
+         {:ok, %UserResponseDTO{} = updated} <-
+           command_port().change_password(socket.assigns.selected_user.id, params) do
+      socket
+      |> stream_insert(:users, updated)
+      |> put_flash(:info, "Contraseña actualizada para #{updated.name}.")
+      |> push_patch(to: ~p"/users")
+    else
       {:error, err} ->
         assign(socket,
           password_form: to_form(params, as: :password),

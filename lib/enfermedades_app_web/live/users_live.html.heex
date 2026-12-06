@@ -1,6 +1,9 @@
 <Layouts.app flash={@flash} current_scope={@current_scope} active_nav={:users}>
   <section id="users-live-page" class="space-y-6">
-    <HeaderFiltersComponents.page_header total_count={@total_count} />
+    <HeaderFiltersComponents.page_header
+      total_count={@total_count}
+      admin?={@current_scope.admin?}
+    />
     <HeaderFiltersComponents.filters_bar filter_form={@filter_form} lookup_form={@lookup_form} />
     <TableComponents.users_table
       streams_users={@streams.users}

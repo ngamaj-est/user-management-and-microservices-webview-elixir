@@ -16,11 +16,12 @@ defmodule EnfermedadesAppWeb.NavComponents do
 
   def main_header(assigns) do
     user = authenticated_user(assigns.current_scope)
+    admin? = admin_user?(assigns.current_scope)
 
     assigns =
       assigns
       |> assign(:user, user)
-      |> assign(:nav_links, nav_links())
+      |> assign(:nav_links, nav_links(admin?))
 
     ~H"""
     <header
@@ -148,8 +149,8 @@ defmodule EnfermedadesAppWeb.NavComponents do
     """
   end
 
-  defp nav_links do
-    [
+  defp nav_links(admin?) do
+    base = [
       %{
         key: :dashboard,
         dom_id: "nav-dashboard-link",
@@ -163,16 +164,27 @@ defmodule EnfermedadesAppWeb.NavComponents do
         to: ~p"/enfermedades",
         icon: "hero-clipboard-document-list",
         label: "Enfermedades"
-      },
-      %{
-        key: :users,
-        dom_id: "nav-users-link",
-        to: ~p"/users",
-        icon: "hero-users",
-        label: "Usuarios"
       }
     ]
+
+    if admin? do
+      base ++
+        [
+          %{
+            key: :users,
+            dom_id: "nav-users-link",
+            to: ~p"/users",
+            icon: "hero-users",
+            label: "Usuarios"
+          }
+        ]
+    else
+      base
+    end
   end
+
+  defp admin_user?(%{admin?: true}), do: true
+  defp admin_user?(_), do: false
 
   defp nav_item_classes(true),
     do: "bg-[#549F93]/15 text-[#235789] dark:bg-[#549F93]/25 dark:text-[#fdfffc]"
